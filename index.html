@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>CodeMaster | Học lập trình đỉnh cao</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter + Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 15% 30%, #0B1120, #03050B);
+            font-family: 'Inter', sans-serif;
+            color: #F1F5F9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* glassmorphism + neon glow */
+        .glass-panel {
+            background: rgba(18, 25, 45, 0.65);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5), 0 0 12px rgba(168, 85, 247, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .neon-glow {
+            text-shadow: 0 0 6px #a855f7, 0 0 12px rgba(168, 85, 247, 0.5);
+        }
+
+        .btn-grad {
+            background: linear-gradient(105deg, #7C3AED, #C084FC);
+            border: none;
+            border-radius: 2.5rem;
+            padding: 0.7rem 1.6rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-grad:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(168, 85, 247, 0.5);
+            background: linear-gradient(105deg, #8B5CF6, #D946EF);
+        }
+
+        .code-box {
+            background: #0A0F1C;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            border-left: 5px solid #A855F7;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #E2E8F0;
+            position: relative;
+        }
+
+        /* custom scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #1E293B; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #A855F7; border-radius: 10px; }
+
+        /* auth modal overlay */
+        .auth-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            width: 90%;
+            max-width: 460px;
+            background: rgba(12, 18, 30, 0.95);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            animation: fadeUp 0.3s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        input, .fake-input {
+            background: #0F1422;
+            border: 1px solid #2D3A5E;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #C084FC;
+            box-shadow: 0 0 8px #A855F7;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        /* three-dot menu */
+        .menu-dots {
+            cursor: pointer;
+            background: rgba(255,255,255,0.05);
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .menu-dots:hover {
+            background: rgba(168,85,247,0.3);
+        }
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 55px;
+            background: #0E1424;
+            backdrop-filter: blur(16px);
+            border-radius: 1.2rem;
+            width: 200px;
+            padding: 0.7rem 0;
+            border: 1px solid #2D3A5E;
+            box-shadow: 0 12px 28px black;
+            z-index: 200;
+            display: none;
+        }
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeUp 0.2s;
+        }
+        .dropdown-menu a {
+            display: block;
+            padding: 0.7rem 1.2rem;
+            color: #E2E8F0;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.1s;
+        }
+        .dropdown-menu a:hover {
+            background: #A855F780;
+        }
+
+        /* loading spinner */
+        .loading-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .loading-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .spinner {
+            width: 55px;
+            height: 55px;
+            border: 5px solid rgba(168,85,247,0.2);
+            border-top: 5px solid #C084FC;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* analysis modal */
+        .analysis-modal {
+            position: fixed;
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            background: #111827e6;
+            backdrop-filter: blur(20px);
+            border-radius: 2rem;
+            padding: 1rem 1.8rem;
+            max-width: 90%;
+            width: auto;
+            text-align: center;
+            font-weight: 500;
+            border-left: 4px solid #A855F7;
+            z-index: 1200;
+            display: none;
+            animation: slideUp 0.25s ease;
+            color: white;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; bottom: 0; }
+            to { opacity: 1; bottom: 20px; }
+        }
+        .toast-copy {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: #10b981;
+            border-radius: 2rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.8rem;
+            z-index: 1200;
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .code-box { font-size: 0.7rem; }
+            .btn-grad { padding: 0.5rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH MODAL (LOGIN/REGISTER) -->
+<div id="authModal" class="auth-overlay">
+    <div class="auth-card glass-panel">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+            <h2 style="font-weight: 700; background: linear-gradient(135deg,#E0E7FF,#C084FC); -webkit-background-clip:text; background-clip:text; color:transparent;">✧ CODEMASTER ✧</h2>
+            <div style="display: flex; gap: 8px;">
+                <button id="showLoginBtn" class="btn-grad" style="padding: 0.4rem 1rem; font-size:0.8rem;">Đăng nhập</button>
+                <button id="showRegisterBtn" class="btn-grad" style="padding: 0.4rem 1rem; background:#2D3A5E;">Đăng ký</button>
+            </div>
+        </div>
+        <!-- LOGIN FORM -->
+        <div id="loginForm">
+            <input type="text" id="loginEmailUser" placeholder="Gmail hoặc Username" class="mb-3" style="margin-bottom: 1rem;">
+            <input type="password" id="loginPassword" placeholder="Mật khẩu" style="margin-bottom: 1rem;">
+            <button id="doLoginBtn" class="btn-grad w-100" style="width:100%; margin-top: 0.5rem;">Đăng nhập →</button>
+            <div id="loginError" style="color:#f97316; font-size:0.75rem; margin-top: 0.8rem;"></div>
+        </div>
+        <!-- REGISTER FORM (ẩn ban đầu) -->
+        <div id="registerForm" style="display: none;">
+            <input type="email" id="regGmail" placeholder="Gmail" style="margin-bottom: 0.8rem;">
+            <input type="text" id="regUsername" placeholder="Tên người dùng" style="margin-bottom: 0.8rem;">
+            <input type="password" id="regPassword" placeholder="Mật khẩu" style="margin-bottom: 0.8rem;">
+            <input type="password" id="regConfirm" placeholder="Xác nhận mật khẩu" style="margin-bottom: 0.8rem;">
+            <div class="checkbox-group" style="margin: 0.5rem 0;">
+                <input type="checkbox" id="termsCheck"> <label>Đồng ý điều khoản</label>
+            </div>
+            <div class="checkbox-group" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="robotCheck"> <label>Tôi không phải robot 🤖</label>
+            </div>
+            <button id="doRegisterBtn" class="btn-grad w-100" style="width:100%;">Đăng ký ngay</button>
+            <div id="regError" style="color:#f97316; font-size:0.75rem; margin-top: 0.6rem;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP (sau đăng nhập) -->
+<div id="appContent" style="display: none;">
+    <!-- header + menu 3 chấm -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: rgba(8,12,25,0.6); backdrop-filter: blur(12px); position: sticky; top:0; z-index: 99;">
+        <div>
+            <h1 style="font-size: 1.7rem; font-weight: 800; background: linear-gradient(145deg,#B794F4,#F0ABFC); -webkit-background-clip:text; background-clip:text; color:transparent;">⚡ CodeMaster</h1>
+            <p style="font-size: 0.7rem;">học code thời thượng</p>
+        </div>
+        <div style="position: relative;">
+            <div class="menu-dots" id="threeDotsBtn"><i class="fas fa-ellipsis-v fa-xl"></i></div>
+            <div id="dropdownMenu" class="dropdown-menu">
+                <a href="#" id="adminInfoLink"><i class="fas fa-id-card"></i> Thông tin admin</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                <a href="#" id="toolShortcut"><i class="fas fa-download"></i> Tải tool Python</a>
+                <a href="#"><i class="fas fa-moon"></i> Giao diện tối (Neon)</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="max-width: 1400px; margin: 0 auto; padding: 1rem 1.2rem 2rem;">
+        <!-- ADMIN CARD (hiện đại) -->
+        <div class="glass-panel" style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: space-between;">
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <img src="https://i.postimg.cc/3Jh5KjK3/taoanhdep-tich-xanh-41866.jpg" alt="admin avatar" style="width: 70px; height: 70px; border-radius: 50%; border: 2px solid #C084FC; object-fit: cover;">
+                <div>
+                    <h3>👑 Nguyễn Ngọc Ánh Dương</h3>
+                    <p><i class="fas fa-phone-alt"></i> xuananh789 &nbsp;|&nbsp; <i class="fas fa-envelope"></i> nnntab3@gmail.com</p>
+                    <p><i class="fas fa-code"></i> Lập trình viên chuyên nghiệp</p>
+                </div>
+            </div>
+            <a href="https://drive.google.com/file/d/1a1uBec8131pKDrnQaXP_6f-TqqSmMbCD/view?usp=drivesdk" target="_blank" class="btn-grad" style="display: inline-flex; gap: 8px;"><i class="fab fa-python"></i> Cài Python & thư viện đầy đủ</a>
+        </div>
+
+        <!-- KHU HỌC VIÊN: HỌC LẬP TRÌNH -->
+        <div style="margin: 2rem 0 1rem;">
+            <h2 class="neon-glow" style="font-size: 2rem; letter-spacing: -0.5px;">📘 HỌC LẬP TRÌNH</h2>
+            <p style="color: #A5B4FC;">Tuyển tập code mẫu đỉnh cao - copy & phân tích ngay</p>
+        </div>
+        <div id="codeSamplesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.8rem; margin-bottom: 3rem;">
+            <!-- dynamic code samples sẽ được render bằng JS -->
+        </div>
+
+        <!-- KHU TƯ VẤN nổi bật -->
+        <div class="glass-panel" style="text-align: center; padding: 2.5rem 1rem; margin: 2rem 0; background: linear-gradient(125deg, #0F1428, #0B0F1C); border: 1px solid #A855F7;">
+            <h2 style="font-size: 2.7rem; font-weight: 800; background: linear-gradient(145deg, #F9F3FF, #D9B8FF); -webkit-background-clip:text; background-clip:text; color:transparent;">✨ TƯ VẤN HỌC LẬP TRÌNH ✨</h2>
+            <p style="font-size: 1.3rem; max-width: 700px; margin: 1rem auto;">Lộ trình cá nhân hóa, mentor hỗ trợ 24/7, thực chiến dự án thực tế. Đăng ký ngay để nhận ưu đãi!</p>
+            <button class="btn-grad" style="margin-top: 0.8rem; font-size:1rem;"><i class="fas fa-comment-dots"></i> Nhận tư vấn ngay</button>
+        </div>
+        <div style="height: 1rem;"></div>
+    </div>
+</div>
+
+<!-- loading + analysis message -->
+<div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div></div>
+<div id="analysisMessage" class="analysis-modal"></div>
+<div id="toastCopy" class="toast-copy">✅ Đã sao chép code!</div>
+
+<script>
+    // ---------- CODE MẪU (HTML, CSS, JS) ----------
+    const codeSamples = [
+        {
+            title: "🌐 HTML5 Cơ bản",
+            language: "html",
+            code: `<!DOCTYPE html>\n<html lang="vi">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Trang mẫu</title>\n</head>\n<body>\n    <h1>Chào mừng đến với lập trình!</h1>\n    <p>HTML là nền tảng web.</p>\n</body>\n</html>`,
+            description: "✅ Cấu trúc HTML5 chuẩn SEO, thân thiện với thiết bị di động, giúp bạn hiểu rõ các thẻ quan trọng: head, body, meta viewport."
+        },
+        {
+            title: "🎨 CSS Glassmorphism",
+            language: "css",
+            code: `.glass-card {\n    background: rgba(255, 255, 255, 0.1);\n    backdrop-filter: blur(14px);\n    border-radius: 28px;\n    border: 1px solid rgba(255,255,255,0.2);\n    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3);\n    padding: 20px;\n}`,
+            description: "🌈 Hiệu ứng kính mờ (glassmorphism) siêu hot 2025, tạo cảm giác cao cấp, phù hợp với xu hướng thiết kế TikTok và ứng dụng Trung Quốc."
+        },
+        {
+            title: "⚡ JS Counter đơn giản",
+            language: "javascript",
+            code: `let count = 0;\nconst counterDisplay = document.getElementById('counter');\nfunction increment() {\n    count++;\n    counterDisplay.innerText = count;\n}\nfunction reset() {\n    count = 0;\n    counterDisplay.innerText = count;\n}`,
+            description: "🔁 Ví dụ JavaScript tương tác cơ bản: biến, hàm, thao tác DOM. Dễ hiểu, dễ mở rộng thành ứng dụng nhỏ."
+        },
+        {
+            title: "💎 Flexbox Layout",
+            language: "css",
+            code: `.container {\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    gap: 1rem;\n    flex-wrap: wrap;\n}\n.item {\n    background: #7c3aed;\n    padding: 1rem;\n    border-radius: 1rem;\n}`,
+            description: "📱 Flexbox – công cụ bố cục mạnh mẽ, responsive tự nhiên, giúp thiết kế giao diện hiện đại và linh hoạt."
+        }
+    ];
+
+    let currentUser = null;
+
+    // helpers
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toastCopy');
+        toast.style.backgroundColor = isError ? '#ef4444' : '#10b981';
+        toast.innerText = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast("📋 Sao chép code thành công!");
+        }).catch(() => showToast("Lỗi sao chép", true));
+    }
+
+    function showAnalysis(description) {
+        const loading = document.getElementById('loadingOverlay');
+        loading.classList.add('active');
+        setTimeout(() => {
+            loading.classList.remove('active');
+            const analysisDiv = document.getElementById('analysisMessage');
+            analysisDiv.innerHTML = `<i class="fas fa-robot"></i> ${description}`;
+            analysisDiv.style.display = 'block';
+            setTimeout(() => {
+                analysisDiv.style.display = 'none';
+            }, 3500);
+        }, 600);
+    }
+
+    // render code samples
+    function renderCodeSamples() {
+        const grid = document.getElementById('codeSamplesGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        codeSamples.forEach((sample, idx) => {
+            const card = document.createElement('div');
+            card.className = 'glass-panel';
+            card.style.padding = '1.2rem';
+            card.style.transition = '0.2s';
+            card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="font-size:1.3rem;">${sample.title}</h3>
+                    <span style="background:#2D3A5E; padding: 0.2rem 0.8rem; border-radius: 2rem; font-size:0.7rem;">${sample.language}</span>
+                </div>
+                <div class="code-box"><pre style="margin:0; font-family:'Fira Code';">${escapeHtml(sample.code)}</pre></div>
+                <div style="display: flex; gap: 0.8rem; margin-top: 1rem; justify-content: flex-end;">
+                    <button class="copy-code-btn" data-code="${escapeHtml(sample.code)}" style="background:#1E293B; border:none; border-radius:2rem; padding:0.4rem 1rem; color:white; cursor:pointer;"><i class="far fa-copy"></i> Copy code</button>
+                    <button class="analyze-btn" data-desc="${escapeHtml(sample.description)}" style="background:#4C1D95; border:none; border-radius:2rem; padding:0.4rem 1rem; color:white; cursor:pointer;"><i class="fas fa-brain"></i> Phân tích code</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+        // attach events after render
+        document.querySelectorAll('.copy-code-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const rawCode = btn.getAttribute('data-code');
+                copyToClipboard(rawCode);
+            });
+        });
+        document.querySelectorAll('.analyze-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const desc = btn.getAttribute('data-desc');
+                showAnalysis(desc);
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // ---------- LOCALSTORAGE USER MGMT ----------
+    let users = JSON.parse(localStorage.getItem('codeMasterUsers')) || [];
+    function saveUsers() { localStorage.setItem('codeMasterUsers', JSON.stringify(users)); }
+    function setLoggedInUser(userObj) {
+        currentUser = userObj;
+        localStorage.setItem('codeMasterLoggedIn', JSON.stringify({ username: userObj.username, gmail: userObj.gmail }));
+    }
+    function getStoredLogin() {
+        const stored = localStorage.getItem('codeMasterLoggedIn');
+        if (stored) {
+            try {
+                return JSON.parse(stored);
+            } catch(e) { return null; }
+        }
+        return null;
+    }
+    function logout() {
+        localStorage.removeItem('codeMasterLoggedIn');
+        currentUser = null;
+        document.getElementById('appContent').style.display = 'none';
+        document.getElementById('authModal').style.display = 'flex';
+    }
+    function checkAutoLogin() {
+        const loginData = getStoredLogin();
+        if (loginData && loginData.username) {
+            const found = users.find(u => u.username === loginData.username);
+            if (found) {
+                currentUser = found;
+                document.getElementById('authModal').style.display = 'none';
+                document.getElementById('appContent').style.display = 'block';
+                renderCodeSamples();
+                return true;
+            }
+        }
+        document.getElementById('authModal').style.display = 'flex';
+        document.getElementById('appContent').style.display = 'none';
+        return false;
+    }
+
+    // ĐĂNG KÝ
+    function register(gmail, username, password, confirm, termsOk, robotOk) {
+        if (!termsOk) return "Bạn cần đồng ý điều khoản.";
+        if (!robotOk) return "Vui lòng xác nhận bạn không phải robot.";
+        if (password !== confirm) return "Mật khẩu xác nhận không khớp.";
+        if (password.length < 4) return "Mật khẩu phải có ít nhất 4 ký tự.";
+        if (!gmail.includes('@')) return "Gmail không hợp lệ.";
+        if (users.find(u => u.gmail === gmail)) return "Gmail đã được đăng ký.";
+        if (users.find(u => u.username === username)) return "Tên người dùng đã tồn tại.";
+        const newUser = { gmail, username, password };
+        users.push(newUser);
+        saveUsers();
+        setLoggedInUser(newUser);
+        return "success";
+    }
+
+    function login(identifier, pwd) {
+        const user = users.find(u => (u.gmail === identifier || u.username === identifier) && u.password === pwd);
+        if (user) {
+            setLoggedInUser(user);
+            return true;
+        }
+        return false;
+    }
+
+    // UI events
+    window.onload = () => {
+        const authModal = document.getElementById('authModal');
+        const appDiv = document.getElementById('appContent');
+        const loginFormDiv = document.getElementById('loginForm');
+        const registerFormDiv = document.getElementById('registerForm');
+        const showLoginBtn = document.getElementById('showLoginBtn');
+        const showRegisterBtn = document.getElementById('showRegisterBtn');
+        const doLogin = document.getElementById('doLoginBtn');
+        const doRegister = document.getElementById('doRegisterBtn');
+        const loginError = document.getElementById('loginError');
+        const regError = document.getElementById('regError');
+
+        showLoginBtn.onclick = () => {
+            loginFormDiv.style.display = 'block';
+            registerFormDiv.style.display = 'none';
+            loginError.innerText = '';
+        };
+        showRegisterBtn.onclick = () => {
+            loginFormDiv.style.display = 'none';
+            registerFormDiv.style.display = 'block';
+            regError.innerText = '';
+        };
+
+        doLogin.onclick = () => {
+            const id = document.getElementById('loginEmailUser').value.trim();
+            const pwd = document.getElementById('loginPassword').value;
+            if (login(id, pwd)) {
+                authModal.style.display = 'none';
+                appDiv.style.display = 'block';
+                renderCodeSamples();
+                loginError.innerText = '';
+            } else {
+                loginError.innerText = "Sai tài khoản hoặc mật khẩu!";
+            }
+        };
+        doRegister.onclick = () => {
+            const gmail = document.getElementById('regGmail').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const pwd = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const terms = document.getElementById('termsCheck').checked;
+            const robot = document.getElementById('robotCheck').checked;
+            const result = register(gmail, username, pwd, confirm, terms, robot);
+            if (result === "success") {
+                authModal.style.display = 'none';
+                appDiv.style.display = 'block';
+                renderCodeSamples();
+                regError.innerText = '';
+            } else {
+                regError.innerText = result;
+            }
+        };
+
+        // three dots menu
+        const dotsBtn = document.getElementById('threeDotsBtn');
+        const dropdown = document.getElementById('dropdownMenu');
+        if(dotsBtn){
+            dotsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('show');
+            });
+            document.addEventListener('click', (e) => {
+                if(!dotsBtn.contains(e.target) && dropdown) dropdown.classList.remove('show');
+            });
+        }
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+            dropdown.classList.remove('show');
+        });
+        document.getElementById('adminInfoLink')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const adminCard = document.querySelector('.glass-panel:has(img)');
+            if(adminCard) adminCard.scrollIntoView({ behavior: 'smooth' });
+            dropdown.classList.remove('show');
+        });
+        document.getElementById('toolShortcut')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.open('https://drive.google.com/file/d/1a1uBec8131pKDrnQaXP_6f-TqqSmMbCD/view?usp=drivesdk', '_blank');
+            dropdown.classList.remove('show');
+        });
+        // Tải tool button external
+        const downloadBtn = document.querySelector('.glass-panel .btn-grad');
+        if(downloadBtn && downloadBtn.getAttribute('href') === '#') {
+            // fix for the one in admin card
+        }
+        // set default demo user (nếu chưa có user nào, tạo demo để trải nghiệm)
+        if(users.length === 0){
+            users.push({ gmail: "demo@code.com", username: "hocvien", password: "123456" });
+            saveUsers();
+        }
+
+        checkAutoLogin();
+        if (document.getElementById('appContent').style.display === 'block') renderCodeSamples();
+    };
+</script>
+</body>
+</html>
