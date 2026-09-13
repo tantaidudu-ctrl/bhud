@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vòng Quay Acc Liên Quân</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 30% 20%,#0f172a,#020617);display:flex;align-items:center;justify-content:center;padding:14px;color:#f8fafc}
+.card{background:rgba(15,23,42,.85);backdrop-filter:blur(14px);border:1px solid rgba(251,191,36,.25);border-radius:26px;box-shadow:0 20px 50px -12px #000;padding:26px 20px;width:100%;max-width:460px}
+h1,h2{background:linear-gradient(90deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800}
+h1{font-size:1.7rem;text-align:center;margin-bottom:4px}
+h2{font-size:1.25rem;margin-bottom:14px}
+.sub{text-align:center;color:#94a3b8;font-size:.9rem;margin-bottom:20px}
+label{display:block;font-size:.78rem;font-weight:700;color:#cbd5e1;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+input{width:100%;padding:12px 14px;background:rgba(2,6,23,.85);border:1px solid #334155;border-radius:12px;color:#f1f5f9;font-size:.95rem;outline:none;margin-bottom:14px}
+input:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.cap{display:flex;justify-content:center;margin:14px 0;transform:scale(.9)}
+.btn{width:100%;padding:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:none;border-radius:14px;font-weight:800;font-size:1rem;color:#0f172a;cursor:pointer;box-shadow:0 8px 18px -8px #f59e0b}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.toggle{text-align:center;margin-top:16px;font-size:.88rem;color:#94a3b8}
+.toggle a{color:#fbbf24;font-weight:700;cursor:pointer;border-bottom:1px dashed #fbbf24}
+.err{color:#f87171;font-size:.82rem;margin-bottom:10px;display:none}
+.wheel-wrap{position:relative;width:270px;height:270px;margin:6px auto}
+canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 30px rgba(251,191,36,.35),0 0 0 5px #1e293b,0 0 0 7px #fbbf24}
+.ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid #fbbf24;filter:drop-shadow(0 4px 6px #000);z-index:5}
+.lever-wrap{display:flex;flex-direction:column;align-items:center;margin:18px 0 6px}
+.lever{width:150px;height:46px;background:linear-gradient(180deg,#334155,#1e293b);border-radius:40px;border:2px solid #475569;position:relative;cursor:pointer;box-shadow:0 8px 14px -6px #000,0 0 0 1px #fbbf24 inset}
+.knob{position:absolute;top:3px;left:5px;width:38px;height:38px;background:radial-gradient(circle at 30% 30%,#fcd34d,#b45309);border-radius:50%;border:2px solid #fbbf24;box-shadow:0 3px 7px #000,0 0 16px rgba(251,191,36,.6);transition:left .2s cubic-bezier(.34,1.56,.64,1)}
+.lever.pulled .knob{left:105px}
+.lbl{text-align:center;font-size:.85rem;color:#94a3b8;margin-top:6px;letter-spacing:1px;font-weight:600}
+.result{background:rgba(0,0,0,.55);border:1px solid #fbbf24;border-radius:16px;padding:16px;margin-top:18px;display:none}
+.result.show{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rh{color:#fbbf24;font-weight:800;font-size:1.05rem;margin-bottom:10px}
+.acc{background:#0f172a;border-radius:10px;padding:12px;font-family:monospace;font-size:.78rem;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;border-left:3px solid #fbbf24;max-height:230px;overflow-y:auto}
+.acc b{color:#fbbf24}
+.badge{display:flex;justify-content:space-between;align-items:center;background:rgba(251,191,36,.12);padding:9px 13px;border-radius:11px;margin-bottom:14px;font-size:.88rem}
+.out{background:none;border:1px solid #ef4444;color:#ef4444;padding:5px 12px;border-radius:16px;font-size:.78rem;font-weight:700;cursor:pointer}
+.hide{display:none!important}
+.acc::-webkit-scrollbar{width:5px}
+.acc::-webkit-scrollbar-thumb{background:#fbbf24;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div id="auth" class="card">
+<h1>🎰 ACC LIÊN QUÂN</h1>
+<p class="sub">Đăng ký / Đăng nhập để quay thưởng</p>
+
+<form id="regF">
+<h2>Đăng ký</h2>
+<div class="err" id="e1"></div>
+<label>Tên đăng nhập</label><input id="ru" placeholder="username" required>
+<label>Mật khẩu</label><input type="password" id="rp" placeholder="••••••" required>
+<label>Xác nhận mật khẩu</label><input type="password" id="rc" placeholder="••••••" required>
+<label>Gmail (không bắt buộc)</label><input type="email" id="re" placeholder="abc@gmail.com">
+<label>ID Telegram *</label><input id="rt" placeholder="@username" required>
+<div class="cap"><div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-theme="dark"></div></div>
+<button class="btn" type="submit">Tạo tài khoản</button>
+</form>
+
+<form id="logF" class="hide">
+<h2>Đăng nhập</h2>
+<div class="err" id="e2"></div>
+<label>Tên đăng nhập</label><input id="lu" placeholder="username" required>
+<label>Mật khẩu</label><input type="password" id="lp" placeholder="••••••" required>
+<div class="cap"><div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-theme="dark"></div></div>
+<button class="btn" type="submit">Đăng nhập</button>
+</form>
+
+<div class="toggle" id="tg">Đã có tài khoản? <a onclick="swap('login')">Đăng nhập</a></div>
+</div>
+
+<div id="wheel" class="card hide">
+<div class="badge"><span>👤 <b id="uname">User</b></span><button class="out" onclick="out()">Đăng xuất</button></div>
+<h2 style="text-align:center">🎰 VÒNG QUAY MAY MẮN</h2>
+<p class="sub">Kéo cần gạt để nhận acc ngẫu nhiên!</p>
+<div class="wheel-wrap"><div class="ptr"></div><canvas id="cv" width="560" height="560"></canvas></div>
+<div class="lever-wrap"><div class="lever" id="lv"><div class="knob"></div></div><p class="lbl">KÉO CẦN</p></div>
+<div class="result" id="rs"><div class="rh">🏆 CHÚC MỪNG BẠN ĐÃ TRÚNG</div><div class="acc" id="ai"></div></div>
+</div>
+
+<script>
+// ===== DỮ LIỆU ACC =====
+const ACC=[
+{u:"daothanhba1989",p:"Daothanhba1989",n:"Zzz•Ceasar",lv:30,r:"K.Cương III ✮",h:90,s:173,st:"Full",d:"Quân Huy: 0 | Sò: 0 | Quốc Gia: VN | Authen: No | SĐT: Yes | Email: No [dao****@gmail.com] | CCCD: Yes [0947**** - 12 Số] | FB: No | SS: 4 [Valhein Vũ khí tối thượng, Yorn Thế tử nguyệt tộc, Raz Siêu việt, Tulen Tân thần thiên hà] | SUKIEN: 15 | SC: 12 | Other: 4"},
+{u:"thieumau1992",p:"xitrum91",n:"VănThường*.^",lv:30,r:"K.Cương III ✮",h:107,s:278,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No | CCCD: Yes [1634**** - 9 Số] | FB: Live | SS: 2 [Maloch Đại tướng Robot, Florentino Seven] | SUKIEN: 20 | SC: 19 | Other: 9"},
+{u:"viet2004dzdz",p:"viet2004dz",n:"FH-KyNoNgao",lv:30,r:"B.Kim IV ✮",h:103,s:245,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No [imd****@gmail.com] | CCCD: Yes [0402**** - 12 Số] | FB: No | SS: 4 [Butterfly Nữ quái nổi loạn, Tulen Tân thần thiên hà, Yena WaVe, Ngộ Không Siêu việt] | SUKIEN: 19 | SC: 17 | Other: 6"},
+{u:"leancac2",p:"leancac2004",n:"liênquântuấtt",lv:30,r:"K.Cương V ✮",h:91,s:152,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No [tun****@gmail.com] | CCCD: Yes [0342**** - 12 Số] | FB: No | SS: 4 [Murad Siêu việt, Airi Kiemono, Maloch Đại tướng Robot, Lữ Bố Tư lệnh Robot] | SUKIEN: 9 | SC: 11 | Other: 2"},
+{u:"nsuiquan",p:"Xuanlam20061907",n:"c*t-ff",lv:29,r:"Vàng III ✮",h:50,s:74,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: Yes [ran****@gmail.com] | CCCD: Yes [0840**** - 12 Số] | FB: Live | SS: 2 [Valhein Vũ khí tối thượng, Florentino Kỷ Nguyên Hổ Phách] | SUKIEN: 7 | SC: 8 | Other: 1"},
+{u:"vuvanson311",p:"anh196300",n:"ThíchchơicảĐá",lv:30,r:"Vàng II ✮",h:83,s:160,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No [vus****@gmail.com] | CCCD: Yes [0352**** - 12 Số] | FB: Die | SS: 5 [Yorn Long thần soái, Violet Tiệc bãi biển, Lữ Bố Tiệc bãi biển, Murad Siêu việt, Liliana Nguyệt mị ly] | SUKIEN: 8 | SC: 16 | Other: 2"},
+{u:"trong1152004",p:"trong1152k4",n:"bululwedan",lv:30,r:"K.Cương V ✮",h:72,s:118,st:"Dính Mỗi Số",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No | CCCD: No | FB: No | SS: 3 [Veera A.I love you, Maloch Đại tướng Robot, Airi Kiemono] | SUKIEN: 8 | SC: 6 | Other: 1"},
+{u:"truongymaizz",p:"19102004t",n:"Hitontrum!?",lv:30,r:"K.Cương IV ✮",h:107,s:300,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No [tru****@gmail.com] | CCCD: Yes [0362**** - 12 Số] | FB: Die | SS: 9 [Yorn Long thần soái, Tulen Tân thần thiên hà, Tulen Tân niên vệ thần, Liliana Nguyệt mị ly, Gildur Tiệc bãi biển, Maloch Đại tướng Robot, Natalya Nghiệp hỏa yêu hậu, Murad Siêu việt, Ngộ Không Siêu việt] | SUKIEN: 20 | SC: 15 | Other: 4"},
+{u:"cnznskwh62738",p:"phuthanh95",n:"VN•ρнúムυуêи",lv:30,r:"K.Cương III ✮",h:106,s:246,st:"Full",d:"Quân Huy: 0 | Sò: 10 | VN | Authen: No | Email: Yes [leh****@yopmail.com] | CCCD: Yes [cnzn**** - 13 Số] | FB: Die | SS: 7 [Raz Chiến thần Muay Thái, Violet Tiệc bãi biển, Murad Siêu việt, Maloch Đại tướng Robot, Tulen Tân thần thiên hà, Yorn Long thần soái, Liliana Nguyệt mị ly] | SSS: 2 | SUKIEN: 14 | SC: 24 | Other: 3"},
+{u:"bap2009",p:"taokobiet1",n:'xóatênanhđi"',lv:30,r:"K.Cương II ✮",h:105,s:287,st:"Full",d:"Quân Huy: 0 | Sò: 0 | VN | Authen: No | Email: No [ngu****@gmail.com] | CCCD: Yes [4806**** - 9 Số] | FB: Live | SS: 11 [Violet Pháo hoa Neon, Maloch Đại tướng Robot, Butterfly Nữ quái nổi loạn, Raz Chiến thần Muay Thái, Airi Kiemono, Yorn Long thần soái, Tulen Tân thần hoàng kim, Tulen Tân niên vệ thần, Ilumia Nộ hải Thiên ngư, Quillen Đặc công mãng xà, Liliana Nguyệt mị ly] | SUKIEN: 23 | SC: 31 | Other: 10"}
+];
+
+// ===== AUTH =====
+const UK="lq_u",SK="lq_s";
+const getU=()=>JSON.parse(localStorage.getItem(UK)||"[]");
+const setU=u=>localStorage.setItem(UK,JSON.stringify(u));
+
+function swap(m){
+  const r=document.getElementById('regF'),l=document.getElementById('logF'),t=document.getElementById('tg');
+  if(m==='login'){r.classList.add('hide');l.classList.remove('hide');t.innerHTML='Chưa có tài khoản? <a onclick="swap(\'reg\')">Đăng ký</a>';}
+  else{r.classList.remove('hide');l.classList.add('hide');t.innerHTML='Đã có tài khoản? <a onclick="swap(\'login\')">Đăng nhập</a>';}
+}
+window.swap=swap;
+
+document.getElementById('regF').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=ru.value.trim(),p=rp.value,c=rc.value,em=re.value.trim(),tg=rt.value.trim(),er=document.getElementById('e1');
+  er.style.display='none';
+  if(!u||!p||!c||!tg){er.textContent='Điền đủ trường bắt buộc (*)';er.style.display='block';return;}
+  if(p!==c){er.textContent='Mật khẩu xác nhận không khớp';er.style.display='block';return;}
+  if(p.length<6){er.textContent='Mật khẩu tối thiểu 6 ký tự';er.style.display='block';return;}
+  if(!grecaptcha.getResponse()){er.textContent='Xác nhận bạn không phải robot';er.style.display='block';return;}
+  const us=getU();
+  if(us.find(x=>x.u===u)){er.textContent='Tên đăng nhập đã tồn tại';er.style.display='block';return;}
+  us.push({u,p,em,tg});setU(us);
+  regF.reset();grecaptcha.reset();
+  alert('Đăng ký thành công!');swap('login');
+});
+
+document.getElementById('logF').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=lu.value.trim(),p=lp.value,er=document.getElementById('e2');
+  er.style.display='none';
+  if(!grecaptcha.getResponse()){er.textContent='Xác nhận bạn không phải robot';er.style.display='block';return;}
+  const f=getU().find(x=>x.u===u&&x.p===p);
+  if(!f){er.textContent='Sai tên đăng nhập hoặc mật khẩu';er.style.display='block';return;}
+  localStorage.setItem(SK,u);logF.reset();grecaptcha.reset();showWheel(u);
+});
+
+function out(){localStorage.removeItem(SK);document.getElementById('wheel').classList.add('hide');document.getElementById('auth').classList.remove('hide');swap('reg');document.getElementById('rs').classList.remove('show');}
+window.out=out;
+
+function showWheel(u){
+  document.getElementById('auth').classList.add('hide');
+  document.getElementById('wheel').classList.remove('hide');
+  document.getElementById('uname').textContent=u;
+  initWheel();
+}
+
+// ===== VÒNG QUAY =====
+let cv,ctx,rot=0,spin=false;
+const ITEMS=ACC.map(a=>a.u);
+const COL=['#fbbf24','#f59e0b','#d97706','#b45309','#92400e','#78350f','#a16207','#ca8a04','#eab308','#facc15'];
+
+function initWheel(){
+  cv=document.getElementById('cv');ctx=cv.getContext('2d');
+  draw();
+  const lv=document.getElementById('lv'),n=lv.cloneNode(true);
+  lv.parentNode.replaceChild(n,lv);
+  n.addEventListener('click',()=>{if(spin)return;n.classList.add('pulled');setTimeout(()=>n.classList.remove('pulled'),300);spinW();});
+}
+
+function draw(){
+  const S=cv.width,C=S/2,R=C-20,A=Math.PI*2/ITEMS.length;
+  ctx.clearRect(0,0,S,S);
+  ITEMS.forEach((it,i)=>{
+    const st=i*A+rot,en=st+A;
+    ctx.beginPath();ctx.moveTo(C,C);ctx.arc(C,C,R,st,en);ctx.closePath();
+    ctx.fillStyle=COL[i%COL.length];ctx.fill();
+    ctx.strokeStyle='#1e293b';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(C,C);ctx.rotate(st+A/2);ctx.textAlign='right';
+    ctx.fillStyle='#0f172a';ctx.font='bold 13px sans-serif';
+    ctx.fillText(it,R-18,5);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(C,C,40,0,Math.PI*2);ctx.fillStyle='#0f172a';ctx.fill();
+  ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.font='28px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🎰',C,C);
+}
+
+function spinW(){
+  spin=true;
+  const lv=document.getElementById('lv');if(lv)lv.style.pointerEvents='none';
+  const spins=5+Math.random()*3,extra=Math.random()*Math.PI*2;
+  const target=rot+spins*Math.PI*2+extra,start=rot,t0=performance.now(),dur=3500;
+  function anim(now){
+    const p=Math.min((now-t0)/dur,1),e=1-Math.pow(1-p,3);
+    rot=start+(target-start)*e;draw();
+    if(p<1)requestAnimationFrame(anim);
+    else{spin=false;if(lv)lv.style.pointerEvents='auto';done();}
+  }
+  requestAnimationFrame(anim);
+}
+
+function done(){
+  const A=Math.PI*2/ITEMS.length;
+  let r=rot%(Math.PI*2);if(r<0)r+=Math.PI*2;
+  const pos=(3*Math.PI/2-r+Math.PI*2)%(Math.PI*2);
+  const i=Math.floor(pos/A)%ITEMS.length;
+  const a=ACC.find(x=>x.u===ITEMS[i]);
+  if(a){
+    document.getElementById('ai').innerHTML=
+`<b>👤 Đăng nhập:</b> ${a.u}
+<b>🔑 Mật khẩu:</b> ${a.p}
+<b>📛 Ingame:</b> ${a.n}
+<b>⭐ Level:</b> ${a.lv}   <b>🏅 Rank:</b> ${a.r}
+<b>🛡️ Tướng:</b> ${a.h}   <b>👕 Skin:</b> ${a.s}
+<b>📌 Trạng thái:</b> ${a.st}
+
+<b>📋 Chi tiết:</b>
+${a.d}`;
+    document.getElementById('rs').classList.add('show');
+  }
+}
+
+// ===== KHỞI ĐỘNG =====
+window.addEventListener('load',()=>{
+  const u=localStorage.getItem(SK);
+  if(u)showWheel(u);else swap('reg');
+});
+</script>
+</body>
+  </html>
